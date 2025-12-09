@@ -1,11 +1,9 @@
-import vue from "@vitejs/plugin-vue";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import visualizer from "rollup-plugin-visualizer";
 import viteCompression from "vite-plugin-compression";
 import { VitePWA } from "vite-plugin-pwa";
-
-const postCssScss = require("postcss-scss");
-const postcssRTLCSS = require("postcss-rtlcss");
+import path from "path";
 
 const viteCompressionFilter = /\.(js|mjs|json|css|html|svg)$/i;
 
@@ -16,10 +14,9 @@ export default defineConfig({
     },
     define: {
         "FRONTEND_VERSION": JSON.stringify(process.env.npm_package_version),
-        "process.env": {},
     },
     plugins: [
-        vue(),
+        react(),
         visualizer({
             filename: "tmp/dist-stats.html"
         }),
@@ -38,12 +35,10 @@ export default defineConfig({
             strategies: "injectManifest",
         }),
     ],
-    css: {
-        postcss: {
-            "parser": postCssScss,
-            "map": false,
-            "plugins": [ postcssRTLCSS ]
-        }
+    resolve: {
+        alias: {
+            "@": path.resolve(__dirname, "../src"),
+        },
     },
     build: {
         commonjsOptions: {
@@ -52,7 +47,7 @@ export default defineConfig({
         rollupOptions: {
             output: {
                 manualChunks(id, { getModuleInfo, getModuleIds }) {
-
+                    // Custom chunking logic can be added here
                 }
             }
         },
